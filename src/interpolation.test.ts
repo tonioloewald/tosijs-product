@@ -22,6 +22,21 @@ describe("interpolateStrings", () => {
       expect(interpolateStrings("2em", "0", 0.5)).toBe("1em");
     });
 
+    test("a zero in any unit takes the other side's unit, since the browser writes 0px", () => {
+      // <tosi-interpolator> reads waypoints through style.getPropertyValue(), and by then the
+      // browser has rewritten an authored `translateY(0)` to `translateY(0px)`. Testing only
+      // the authored text let the rule pass here and never fire on a page (0.9.0 review, M1).
+      expect(
+        interpolateStrings("translateY(0px)", "translateY(2em)", 0.5),
+      ).toBe("translateY(1em)");
+      expect(
+        interpolateStrings("translateX(0px)", "translateX(-50%)", 0.5),
+      ).toBe("translateX(-25%)");
+      expect(
+        interpolateStrings("translateX(-50%)", "translateX(0px)", 0.5),
+      ).toBe("translateX(-25%)");
+    });
+
     test("a unitless nonzero is a mismatch, not a zero", () => {
       expect(interpolateStrings("5", "10px", 0.25)).toBe("5");
     });

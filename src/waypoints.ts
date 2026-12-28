@@ -105,10 +105,13 @@ function numericShape(value: string): NumericShape | null {
  * Substituting numbers into the FROM value's text used to keep from's units whatever `to`
  * said, so `0px → 0.2em` animated in px and snapped to em on the last frame, a bug that
  * shipped in the README hero. Mismatched units, or different text between the numbers, now
- * fall through to the midpoint step, the same as any other pair with no in-between. A
- * unitless 0 takes the other side's unit (`translateX(0)` → `translateX(100px)`): 0 is the
- * one length CSS lets you write bare, and reading it as a mismatch would turn the commonest
- * authoring shape into a snap. Whitespace differences don't count as a mismatch.
+ * fall through to the midpoint step, the same as any other pair with no in-between. A zero
+ * takes the other side's unit (`translateX(0)` → `translateX(100px)`), whatever unit it's
+ * written in: zero is the same length in every unit, and reading it as a mismatch would turn
+ * the commonest authoring shape into a snap. "Whatever unit" matters because the browser
+ * normalizes inline styles: `<tosi-interpolator>` reads `translateY(0)` back as
+ * `translateY(0px)`, so a rule for bare zeros only never fired on a page.
+ * Whitespace differences don't count as a mismatch.
  */
 function matchUnits(a: NumericShape, b: NumericShape): string[] | null {
   const squash = (s: string) => s.replace(/\s+/g, "");
@@ -119,8 +122,8 @@ function matchUnits(a: NumericShape, b: NumericShape): string[] | null {
   for (let i = 0; i < a.nums.length; i++) {
     const [ua, ub] = [a.units[i], b.units[i]];
     if (ua === ub) units.push(ua);
-    else if (ua === "" && a.nums[i] === 0) units.push(ub);
-    else if (ub === "" && b.nums[i] === 0) units.push(ua);
+    else if (a.nums[i] === 0) units.push(ub);
+    else if (b.nums[i] === 0) units.push(ua);
     else return null;
   }
   return units;

@@ -200,6 +200,7 @@ Color values blend through `color-mix(in srgb, ...)`. Numeric strings interpolat
   it**: they would be imported as tasks. File with
   `virta new "…" --project tosijs-product --identity "<machine> × tosijs-product"`, and leave
   promotion to `ready` to the owner. Owner decisions that look like open work go in `DECISIONS.md`.
+  Name a virta card to a person as [#n](https://virta.tosijs.net/?n); commit subjects keep (board #n).
 - **Upstream asks ("file, don't fix")**: tosijs-ui and tosijs-3d are on the board, so an ask of
   either is a task **in that project** (`--project tosijs-ui`), and we subscribe to it. Filing on
   their GitHub and mirroring it here makes a duplicate, because import dedupes by event id, not by

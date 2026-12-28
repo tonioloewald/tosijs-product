@@ -60,8 +60,9 @@ async function buildLibrary() {
   // Self-contained IIFE for <script src=...> consumers (CDN). Bundles
   // tosijs and tosijs-ui so the page only needs one script tag.
   //
-  // Minified deliberately: this bundles the whole tosijs-ui barrel. Unminified
-  // it is 730kB raw / 174kB gzip against 487kB / 142kB shipped.
+  // Minified deliberately: this bundles the whole tosijs-ui barrel. At 0.8.0,
+  // unminified was 730kB raw / 174kB gzip against 487kB / 147kB shipped; 0.9.0
+  // ships 567kB / 173kB (zlib, as release-doctor measures it).
   //
   // It used to be far worse — on 1.12 the barrel statically dragged CodeMirror in
   // and this file reached 5.38MB raw / 1.26MB gzip. tosijs-ui#133 split the

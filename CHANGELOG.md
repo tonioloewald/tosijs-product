@@ -8,28 +8,66 @@ For releases before 0.6.1, see the git history (`git log`) and tags.
 
 ## [Unreleased]
 
+## [0.9.0] — 2026-12-29
+
+A minor because three things that worked one way in 0.8.0 now work another. On 0.x a caret
+range admits every patch, so these could not ship as 0.8.1 without reaching `^0.8.0` consumers
+unannounced.
+
+### ⚠️ Breaking
+
+- **Subclasses of our elements need their own `preferredTagName`, and `shadowStyleSpec` instead
+  of `styleSpec`.** Elements now register through `static preferredTagName` and style through
+  `static shadowStyleSpec`, replacing tosijs's deprecated `elementCreator({ tag })` and
+  `static styleSpec`. Tag names and factories are unchanged (a new test pins all eleven), and
+  tosijs's deprecation warning is gone. But a subclass now **inherits** `preferredTagName`, so
+  its `elementCreator()` warns that the tag is already defined and registers an anonymous tag,
+  and `<my-product>` markup never upgrades; give the subclass its own `static preferredTagName`.
+  And a subclass's `static styleSpec` now loses, silently, to the inherited `shadowStyleSpec`;
+  rename it to `shadowStyleSpec`.
+- **`<tosi-md>` in the CDN IIFE sanitizes by default** (tosijs-ui 1.16.0). See Security below for
+  why. Sanitizing also **unwraps custom elements**, ours included (`<tosi-product>`,
+  `<tosi-interpolator>`, …), so markdown that embeds them renders their content without them. List
+  the ones you trust with `allowed-elements="tosi-product tosi-product-section …"` first; keep
+  `sanitize="off"` for markdown you wrote yourself. The ESM build is unaffected: it uses whatever
+  tosijs-ui you install.
+- **Waypoint and theme values whose units don't match now step at the midpoint** instead of
+  animating in the wrong unit. `0.5px` → `0.2em` used to animate in px and snap to em on the last
+  frame; it now steps, the way any other pair with no in-between does, so the slip is visible. A
+  zero takes the other side's unit whatever it is written in, so `translateX(0)` →
+  `translateX(-50%)` animates (in 0.8.0 it animated in px, then snapped). **If a page
+  relied on the old behaviour**, give each waypoint the same transform functions in the same
+  order and matching units; the README's quick-start examples were fixed this way
+  (`translateY(0px)` → `scale(1.2)` became `translateY(0px) scale(1)` → `translateY(0px) scale(1.2)`).
+
+### Security
+
+- **The CDN IIFE in tosijs-product 0.8.0 and earlier renders raw HTML through `<tosi-md>`.** It
+  bundled tosijs-ui 1.14.1, whose `<tosi-md>` passed HTML in the markdown straight to the page, so
+  markdown from anyone but you (comments, issue bodies, API data) could run script: upstream
+  showed a login token read out of `localStorage` through `<img onerror>`. 0.9.0 bundles tosijs-ui
+  1.16.32, which sanitizes by default (Breaking, above). **Upgrade if a page using the
+  `<script src>` build renders markdown you didn't write.** ESM users: make sure your own
+  tosijs-ui is 1.16.0 or later.
+- **The CDN IIFE in 0.8.0 and earlier bundles tosijs 1.10.9,** inside the range tosijs's own npm
+  notice tells users to upgrade from (below 1.10.11): a `[=key]` path segment got past the
+  prototype guard, and indexing a proxy with `'__proto__'` handed out the raw prototype. 0.9.0
+  bundles tosijs 1.10.15. ESM users: make sure your own tosijs is 1.10.11 or later.
+
 ### Changed
 
-- **The CDN IIFE now bundles tosijs-ui 1.16.32 and tosijs 1.10.9** (was 1.14.1 / 1.10.x). One
-  behaviour change reaches `<script src>` pages through it: **`<tosi-md>` sanitizes by default**
-  (tosijs-ui 1.16.0, #179). If a product page relied on raw HTML passing through `<tosi-md>`, set
-  `sanitize="off"`. The bundle grows from 486,755 to 561,477 bytes raw (+23.3kB gzip, 145.0kB → 168.3kB):
-  tosijs-schema per upstream's notes, then 1.16.32's new `<tosi-palette>` and `<tosi-affix>`.
-  The ESM build is unaffected, and the peer ranges are unchanged.
-
-- **Elements register through `static preferredTagName`**, not the deprecated
-  `elementCreator({ tag })`, and style through `static shadowStyleSpec`, not `static styleSpec`.
-  Tag names and factories are unchanged (a new test pins all eleven), and tosijs's deprecation
-  warning is gone. **If you subclass one of these elements and override `static styleSpec`,**
-  rename it to `shadowStyleSpec`: the inherited `shadowStyleSpec` now takes precedence over it.
+- **The CDN IIFE bundles tosijs-ui 1.16.32 and tosijs 1.10.15** (was 1.14.1 and 1.10.9). It
+  grows from 486,999 to 566,502 bytes raw, 146.7 kB → 172.7 kB gzip (+17.7%): tosijs-schema per
+  upstream's notes, 1.16.32's new `<tosi-palette>` and `<tosi-affix>`, and tosijs's fixes. The
+  ESM build is unaffected, and the peer ranges are unchanged.
 
 ### Fixed
 
 - **Doc site: the home page's Pure HTML sample renders as one code block again.** It had been
   chopped up by empty CSS editors, one per `style="…"` attribute plus one for the `<style>`
-  body. The cause is upstream (tosijs-ui board #3820): live-example hydration treats Prism's
-  nested `token language-css` spans as CSS fences. `demo/prism-token-guard.ts` works around it
-  until the fix ships.
+  body. The cause is upstream: tosijs-ui's live-example hydration treated Prism's nested
+  `token language-css` spans as CSS fences. tosijs-ui fixed it in 1.17.6; until we bundle that,
+  `demo/prism-token-guard.ts` works around it.
 - **Doc site: the Lottie animation is now credited** to
   [@anicoremotion](https://pro.fiverr.com/freelancers/anicoremotion), on the landing page and
   the Owl Pro demo.
@@ -38,8 +76,10 @@ For releases before 0.6.1, see the git history (`git log`) and tags.
   cdn.tosijs.net) answers a ranged GET with a plain `200`, so `seekable` came back `[0, 0]`, every
   `currentTime` write was dropped, and the video sat on its first frame with nothing logged. The
   landing page's scrub demo was frozen this way on first visits. A section now fetches such a
-  video once into a blob URL, which is always seekable. That needs the host to allow CORS; if the
-  fetch fails it says so in the console. Fully seekable videos are untouched.
+  video once into a blob URL, which is always seekable. That needs the host to allow CORS for
+  your page's origin, and under a Content-Security-Policy it needs `connect-src` for the media
+  host and `media-src blob:`; if the fetch fails it says so in the console. Fully seekable
+  videos are untouched. Verified in Chrome; not yet on Safari.
 - **Lighter landing-page media.** The scrub video is now `agent-owl_scrub.mp4` (10.3 → 4.0 MB: no
   audio track, and a keyframe every half second so backward scrubs decode at most 11 frames), and
   the laptop is `macbook_neo_web.glb` (2.5 → 1.3 MB, right-sized textures, identical geometry).
@@ -48,33 +88,32 @@ For releases before 0.6.1, see the git history (`git log`) and tags.
   `<head>`, no `defer`), it left the page inert: tosijs observes `document.body` while loading,
   which is still `null` in `<head>`, and the throw stops the whole bundle, so no element
   registers. Reproduced with the published 0.8.0. If you copied the old snippet, add `defer` or
-  move the tag to the end of `<body>`. The tosijs bug is filed as board task #3511.
+  move the tag to the end of `<body>`. tosijs fixed its part in 1.10.10, which this release
+  bundles, but the bundled tosijs-ui 1.16.32 still touches `document.body` while loading, so
+  keep the `defer`.
 - **`<tosi-product-header>` appears inside a scroll container.** It listened to window scroll
   only, so on a page that scrolls an inner pane (an embed, or a doc site like this one) it
   never appeared, and on a horizontal scroller it read the wrong axis. It now follows the same
   scroll container the engine uses and counts either axis. Pages that scroll the window behave
-  exactly as before.
-- **Waypoint values with a leading-dot decimal (`.8em`, `scale(.94)`) now interpolate.**
-  They were read as a dot followed by an integer, so `scale(.94)` → `scale(1)` emitted invalid
-  CSS (`scale(.70.75)`) mid-scroll, and `translateY(0em)` → `translateY(-.8em)` swung to `6em`
-  instead of `-0.6em`. Both shapes were in the owl-pro demo. Applies to theme values too.
-- **Mismatched units no longer animate silently in the wrong unit.** `0px` → `0.2em` used to
-  animate in px and snap to em on the last frame. Waypoint pairs whose units, or the text between
-  their numbers, differ now step at the midpoint, the way any other pair with no in-between
-  does, so the slip is visible. A bare `0` takes the other side's unit, so `translateX(0)` →
-  `translateX(100px)` animates (it used to emit the invalid `translateX(50)`). **If a page relied
-  on the old behaviour**, give each waypoint the same transform functions in the same order; the
-  README's quick-start examples were fixed this way (`translateY(0px)` → `scale(1.2)` became
-  `translateY(0px) scale(1)` → `translateY(0px) scale(1.2)`).
-- **`bun run stop` (contributors) can no longer signal an unrelated process.** It trusted the
+  as before, unless an ancestor has `overflow: auto` or `scroll` (including the `auto` that
+  `overflow-x: hidden` implies for y) without actually scrolling; the header then binds to that
+  ancestor and never appears.
+- **Theme values with a leading-dot decimal (`.8em`, `scale(.94)`) now interpolate.** They were
+  read as a dot followed by an integer, so `scale(.94)` → `scale(1)` emitted invalid CSS
+  (`scale(.70.75)`) mid-scroll, and `translateY(0em)` → `translateY(-.8em)` swung to `6em`
+  instead of `-0.6em`. This reached theme custom properties, which stay as written; waypoint
+  `style` attributes were already safe in a browser, which rewrites `.94` to `0.94` before
+  `<tosi-interpolator>` reads it.
+- **`bun run stop` (contributors) is much harder to aim at the wrong process.** It trusted the
   build lock's pid if *any* process had it, but locks outlive crashed servers and pids get
   reused. It now confirms the pid is a bun/node process working in this checkout, refuses a
-  lock held by a build rather than a dev server, and says what it signalled.
+  lock held by a build rather than a dev server, and says what it signalled. It still
+  identifies the server by executable and directory only, not by command line.
 - **An inert doc-site bundle is now detected** (tosijs-ui#159, fixed in 1.15.0). 0.8.0's
   blocker, a `bundleEntry` that registered no `<tosi-doc-system>`, built green with the old
   check reporting `{ docSystem: true }`. Re-run on 1.16.2, the build now names the problem. It
   still only *warns*, though, and exits 0; making it fatal for a site that is never headless is
-  asked of tosijs-ui (board task `enf6pb1e0xsa`).
+  asked of tosijs-ui.
 
 ## [0.8.0] — 2026-09-12
 

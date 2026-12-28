@@ -34,7 +34,9 @@ every hash:
 
 **This is a runtime CDN dependency.** A consumer with a strict CSP must allow
 `https://cdn.jsdelivr.net` in `script-src` and `style-src`, or skip
-`<tosi-prism>`; nothing else in this library loads anything at runtime.
+`<tosi-prism>`. The one other runtime load is a `currentTime` scrub video on a host that
+ignores Range requests, which a section fetches into a blob URL (`ensureSeekable` in
+tosi-product.ts): that needs `connect-src` for the media host and `media-src blob:`.
 */
 export const PRISM_VERSION = "1.30.0";
 export const CDN = `https://cdn.jsdelivr.net/npm/prismjs@${PRISM_VERSION}`;

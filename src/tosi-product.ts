@@ -174,8 +174,9 @@ GET with a plain 200) leave `seekable` empty or `[0, 0]`: every `currentTime` wr
 dropped and the video sits on its first frame with nothing logged. That is how the
 landing page's scrub demo froze once its media moved to cdn.tosijs.net. A blob URL is
 always seekable, so when we find an unseekable http(s) video we fetch it once into
-one. The fetch is the download the browser was making anyway under `preload="auto"`,
-and it needs the host to allow CORS (cdn.tosijs.net sends `*`).
+one. That is a second download: a CORS request can't reuse the copy the element fetched
+without `crossorigin`. It also needs the host to allow CORS for the page's origin. cdn.tosijs.net echoes origins on
+an allowlist (with `Vary: Origin`), so a page on another origin can't use this fallback.
 */
 interface SeekableLike {
   readyState: number;

@@ -25,8 +25,9 @@ export declare function isColor(s: string): boolean;
 /**
  * Blend one CSS value into another at `t` (0→1).
  *
- * Colors blend through `color-mix(in srgb, …)`. Values containing matching runs of numbers
- * (`0.5rem 1rem`, `translateY(20px)`) interpolate per-number. Anything else steps at the
+ * Colors blend through `color-mix(in srgb, …)`. Values with the same shape, meaning the same
+ * count of numbers in the same units with the same text between them (`0.5rem 1rem`,
+ * `translateY(20px)`), interpolate per-number. Anything else steps at the
  * midpoint, since there's no meaningful in-between for e.g. a font-family.
  *
  * **The color test must come first.** A hex color is a digit-bearing string, so a

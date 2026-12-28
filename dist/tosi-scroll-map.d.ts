@@ -1,9 +1,10 @@
 import { Component, type ComponentAttrs } from "tosijs";
 export declare class TosiScrollMap extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         easing: string;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
         };

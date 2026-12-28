@@ -7,7 +7,7 @@
 A single script tag gives you tosijs, tosijs-product, and the tosijs-ui **components** — everything a product page needs, with its custom elements registered:
 
 ```markup
-<script defer src="https://cdn.jsdelivr.net/npm/tosijs-product@0.8.0/dist/index.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tosijs-product@0.9.0/dist/index.js"></script>
 ```
 
 **Keep the `defer`** (or put the tag at the end of `<body>`). Without it, a tag in `<head>` runs

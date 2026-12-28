@@ -11,6 +11,17 @@ export declare function findEnclosingSection(el: HTMLElement): HTMLElement | nul
  */
 export declare function nearestEnclosingProduct(el: HTMLElement | null): HTMLElement | null;
 export declare function rangeProgress(progress: number, rangeStr: string | null): number;
+interface SeekableLike {
+    readyState: number;
+    duration: number;
+    currentSrc: string;
+    seekable: {
+        length: number;
+        end(i: number): number;
+    };
+}
+/** True when `video` has loaded metadata but can't be seeked across its duration over http(s). */
+export declare function scrubNeedsBlob(video: SeekableLike): boolean;
 export interface ThemeSource {
     fromName: string;
     toName: string;
@@ -27,11 +38,12 @@ export declare function resolveThemeSource(items: readonly {
     element: HTMLElement;
 }[], activeIdx: number, activeProgress: number, defaultTheme: string): ThemeSource;
 export declare class TosiProduct extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         direction: string;
         debug: boolean;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
             position: string;
@@ -114,10 +126,11 @@ export declare class TosiProduct extends Component {
     private _applyTheme;
 }
 export declare class TosiProductSection extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         scroll: number;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
             position: string;
@@ -129,10 +142,11 @@ export declare class TosiProductSection extends Component {
     setScrollProgress(progress: number): void;
 }
 export declare class TosiProductHeader extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         threshold: number;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             position: string;
             top: string;
@@ -149,6 +163,7 @@ export declare class TosiProductHeader extends Component {
     };
     content: () => HTMLSlotElement;
     private _scrollHandler;
+    private _scrollTarget;
     connectedCallback(): void;
     disconnectedCallback(): void;
     private _update;
@@ -160,3 +175,4 @@ export interface TosiProduct extends ComponentAttrs<typeof TosiProduct.initAttri
 }
 export interface TosiProductHeader extends ComponentAttrs<typeof TosiProductHeader.initAttributes> {
 }
+export {};

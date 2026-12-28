@@ -1,6 +1,7 @@
 import { Component, type ComponentAttrs } from "tosijs";
 export declare class TosiInterpolator extends Component {
-    static styleSpec: {
+    static preferredTagName: string;
+    static shadowStyleSpec: {
         ":host": {
             display: string;
         };
@@ -8,10 +9,11 @@ export declare class TosiInterpolator extends Component {
     setScrollProgress(progress: number): void;
 }
 export declare class TosiWaypoint extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         progress: number;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
         };

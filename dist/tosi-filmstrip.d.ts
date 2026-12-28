@@ -1,5 +1,6 @@
 import { Component, type ComponentAttrs } from "tosijs";
 export declare class TosiFilmstrip extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         src: string;
         cols: number;
@@ -12,7 +13,7 @@ export declare class TosiFilmstrip extends Component {
     private _canvas;
     private _loadedSrc;
     private _loadId;
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
             position: string;

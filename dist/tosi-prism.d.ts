@@ -18,6 +18,7 @@ export declare function highlightCodeBlocks(root: ParentNode): Promise<void>;
  * text content into `<pre><code>`.
  */
 export declare class TosiPrism extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         language: string;
     };

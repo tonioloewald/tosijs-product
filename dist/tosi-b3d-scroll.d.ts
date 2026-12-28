@@ -16,10 +16,11 @@ import { Component, type ComponentAttrs } from "tosijs";
  *   </tosi-scroll-camera>
  */
 export declare class TosiScrollCamera extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         easing: string;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
         };
@@ -38,11 +39,12 @@ export declare class TosiScrollCamera extends Component {
  *   <tosi-scroll-time data-scroll-animate from="6" to="18"></tosi-scroll-time>
  */
 export declare class TosiScrollTime extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         from: number;
         to: number;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
         };
@@ -61,10 +63,11 @@ export declare class TosiScrollTime extends Component {
  *   <tosi-scroll-animation data-scroll-animate name="DoorOpen"></tosi-scroll-animation>
  */
 export declare class TosiScrollAnimation extends Component {
+    static preferredTagName: string;
     static initAttributes: {
         name: string;
     };
-    static styleSpec: {
+    static shadowStyleSpec: {
         ":host": {
             display: string;
         };

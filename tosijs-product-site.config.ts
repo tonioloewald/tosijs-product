@@ -67,6 +67,17 @@ export default defineSiteConfig({
   // never in the built output) so `hj` can drive https://localhost:8788.
   haltijaDev: true,
 
+  // Remote access: `bunx tosijs-tunnel` publishes THIS dev server (not a static copy) at an
+  // authenticated URL through the preview box, which only terminates TLS and routes. The
+  // `.edit.` label is signage: a live workspace mirroring an uncommitted tree, so
+  // `requireToken` keeps its default of true and even viewing needs a session. The ssh host
+  // is deliberately NOT here: this repo is public, so it comes from PREVIEW_HOST
+  // (~/local-secrets/tosijs-preview.env). The remote port is derived from `name` (9665),
+  // clear of tosijs-ui 9787, tosijs-3d 9788 and ensemble 9789.
+  preview: {
+    tunnel: { url: "https://product.edit.dev.tosijs.net" },
+  },
+
   // We do the library build (dist/index.js IIFE + dist/module.js ESM +
   // dist/*.d.ts) ourselves in bin/site.ts — see the note in that file about
   // why this can't just be `emitLibrary: true`.

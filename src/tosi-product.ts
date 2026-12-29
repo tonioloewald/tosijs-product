@@ -183,12 +183,19 @@ interface SeekableLike {
   duration: number;
   currentSrc: string;
   seekable: { length: number; end(i: number): number };
+  error?: { code: number } | null;
 }
 
-/** True when `video` has loaded metadata but can't be seeked across its duration over http(s). */
+/**
+ * True when an http(s) `video` failed to load, or loaded metadata but can't be seeked
+ * across its duration. A failed load counts because a browser that won't play media from
+ * a host without Range support never reaches metadata at all, so waiting for it rescued
+ * nothing (the 0.9.0 review's Safari concern).
+ */
 export function scrubNeedsBlob(video: SeekableLike): boolean {
-  if (video.readyState < 1 || !(video.duration > 0)) return false;
   if (!/^https?:/i.test(video.currentSrc)) return false;
+  if (video.error) return true;
+  if (video.readyState < 1 || !(video.duration > 0)) return false;
   const { seekable } = video;
   const end = seekable.length ? seekable.end(seekable.length - 1) : 0;
   return end < video.duration - 0.05;
@@ -217,6 +224,44 @@ function ensureSeekable(video: HTMLVideoElement): void {
         `tosi-product: ${src} can't be seeked (its host ignores Range requests), and fetching it to scrub locally failed: ${error}. Serve it from a host that supports byte ranges, or with CORS enabled.`,
       );
     });
+}
+
+/*
+iOS Safari ignores `preload`: until something plays a video it fetches nothing and
+draws nothing, so the landing page's scrub video was blank on an iPhone, even once the
+CDN answered Range requests (owner's check, 0.9.0). A muted inline video may play
+without a tap, so a scrub video with no frame yet is played and paused at once: that
+loads it and paints a frame, and seeking takes over. Desktop browsers honour
+`preload="auto"` and have data long before the first scrub, so they rarely get here.
+`play()` is refused off-screen and in Low Power Mode, so a refusal is retried at most
+once a second while the section scrubs, and never once there's a frame.
+*/
+interface PrimeableLike {
+  readyState: number;
+  paused: boolean;
+  error?: { code: number } | null;
+}
+
+/** True when a scrub video has no frame to show and isn't playing, so only play() will load it. */
+export function scrubNeedsPrime(video: PrimeableLike): boolean {
+  return video.readyState < 2 && video.paused && !video.error;
+}
+
+const lastPrime = new WeakMap<HTMLVideoElement, number>();
+
+function primeScrub(video: HTMLVideoElement): void {
+  if (!scrubNeedsPrime(video)) return;
+  const now = Date.now();
+  if (now - (lastPrime.get(video) ?? 0) < 1000) return;
+  lastPrime.set(video, now);
+  // Playing without a tap is allowed only for muted inline video; a scrubbed video
+  // never plays its sound anyway.
+  video.muted = true;
+  video.playsInline = true;
+  video.play()?.then(
+    () => video.pause(),
+    () => {},
+  );
 }
 
 export interface ThemeSource {
@@ -743,13 +788,16 @@ export class TosiProductSection extends Component {
       (el as HTMLElement).dataset.localProgress = localProgress.toFixed(3);
       if (typeof (el as any).setScrollProgress === "function") {
         (el as any).setScrollProgress(localProgress);
-      } else if (
-        el.getAttribute("data-scroll-animate") === "currentTime" &&
-        (el as any).duration
-      ) {
-        ensureSeekable(el as HTMLVideoElement);
-        (el as HTMLVideoElement).currentTime =
-          localProgress * (el as HTMLVideoElement).duration;
+      } else if (el.getAttribute("data-scroll-animate") === "currentTime") {
+        // Prime and rescue before waiting on `duration`: a video iOS never loaded, or
+        // one that failed to, has none, and used to be skipped here forever.
+        const video = el as HTMLVideoElement;
+        primeScrub(video);
+        ensureSeekable(video);
+        const { duration } = video;
+        if (Number.isFinite(duration) && duration > 0) {
+          video.currentTime = localProgress * duration;
+        }
       } else if (
         el.getAttribute("data-scroll-animate") === "lottie" &&
         (el as any).animation &&

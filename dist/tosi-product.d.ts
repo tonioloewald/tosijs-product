@@ -19,9 +19,26 @@ interface SeekableLike {
         length: number;
         end(i: number): number;
     };
+    error?: {
+        code: number;
+    } | null;
 }
-/** True when `video` has loaded metadata but can't be seeked across its duration over http(s). */
+/**
+ * True when an http(s) `video` failed to load, or loaded metadata but can't be seeked
+ * across its duration. A failed load counts because a browser that won't play media from
+ * a host without Range support never reaches metadata at all, so waiting for it rescued
+ * nothing (the 0.9.0 review's Safari concern).
+ */
 export declare function scrubNeedsBlob(video: SeekableLike): boolean;
+interface PrimeableLike {
+    readyState: number;
+    paused: boolean;
+    error?: {
+        code: number;
+    } | null;
+}
+/** True when a scrub video has no frame to show and isn't playing, so only play() will load it. */
+export declare function scrubNeedsPrime(video: PrimeableLike): boolean;
 export interface ThemeSource {
     fromName: string;
     toName: string;

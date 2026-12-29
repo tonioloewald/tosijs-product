@@ -57,7 +57,7 @@ unannounced.
 ### Changed
 
 - **The CDN IIFE bundles tosijs-ui 1.16.32 and tosijs 1.10.15** (was 1.14.1 and 1.10.9). It
-  grows from 486,999 to 566,502 bytes raw, 146.7 kB → 172.7 kB gzip (+17.7%): tosijs-schema per
+  grows from 486,999 to 566,818 bytes raw, 146.7 kB → 172.8 kB gzip (+17.8%): tosijs-schema per
   upstream's notes, 1.16.32's new `<tosi-palette>` and `<tosi-affix>`, and tosijs's fixes. The
   ESM build is unaffected, and the peer ranges are unchanged.
 
@@ -79,7 +79,18 @@ unannounced.
   video once into a blob URL, which is always seekable. That needs the host to allow CORS for
   your page's origin, and under a Content-Security-Policy it needs `connect-src` for the media
   host and `media-src blob:`; if the fetch fails it says so in the console. Fully seekable
-  videos are untouched. Verified in Chrome; not yet on Safari.
+  videos are untouched. A video whose load **fails outright** (a browser that refuses media
+  from a host without Range support never reaches metadata) now takes the same fallback; it
+  used to be skipped forever. Our own CDN now answers Range requests, which is what made the
+  landing video show and scrub on iPhone (verified on a device); the fallback is for hosts
+  that still don't.
+- **A scroll-scrubbed video with no frame yet is loaded on iOS.** iOS Safari ignores
+  `preload`, so a video nothing has played may fetch and show nothing. A scrub video with no
+  frame when its section first scrubs is played muted and paused at once, which loads it;
+  if `play()` is refused (off-screen, Low Power Mode) it retries at most once a second while
+  scrubbing. It never fires once a video has a frame, which is the usual case (desktop
+  browsers honour `preload`, and iOS loads from a host with Range support), so this path has
+  not yet been seen running on a device.
 - **Lighter landing-page media.** The scrub video is now `agent-owl_scrub.mp4` (10.3 → 4.0 MB: no
   audio track, and a keyframe every half second so backward scrubs decode at most 11 frames), and
   the laptop is `macbook_neo_web.glb` (2.5 → 1.3 MB, right-sized textures, identical geometry).

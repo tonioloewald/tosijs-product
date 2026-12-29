@@ -28,8 +28,8 @@ export default defineSiteConfig({
 
   navbarLinks: [
     { href: "https://tosijs.net", label: "tosijs", icon: "tosi" },
-    { href: "https://ui.tosijs.net", label: "tosijs-ui", icon: "tosi" },
-    { href: "https://3d.tosijs.net", label: "tosijs-3d", icon: "tosi" },
+    { href: "https://ui.tosijs.net", label: "tosijs-ui", icon: "tosiUi" },
+    { href: "https://3d.tosijs.net", label: "tosijs-3d", icon: "tosiXr" },
     {
       href: `https://github.com/tonioloewald/${PROJECT}`,
       label: "github",

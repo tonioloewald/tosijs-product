@@ -1,6 +1,7 @@
 # Generated output: the build rewrites these, so formatting them is a permanent two-way diff.
 dist/
 docs/
+docs.last-good/
 llms.txt
 bun.lock
 

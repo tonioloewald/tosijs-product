@@ -162,9 +162,9 @@ Color values blend through `color-mix(in srgb, ...)`. Numeric strings interpolat
 - **Progress is always 0→1**: pin progress maps to this range; exit phase pins at 1.
 - **Mosaic filenames encode grid info**: `name_COLSxROWS_TOTAL.webp` — `TosiFilmstrip` auto-parses this.
 - **IIFE build** (`dist/index.js`) is self-contained (bundles tosijs + tosijs-ui) and exposes `globalThis.tosijs`, `globalThis.tosijsUi`, and `globalThis.tosijsProduct`. Entry point: `src/index-iife.ts`.
-- **Peer dependencies**: `tosijs` (^1.8.1) and `tosijs-ui` (^1.12.7) are required. `tosijs-ui` also supplies the doc-site build system (`tosijs-ui/site`), so it's a build dependency too — it is installed **from the registry**, not `file:`-linked to the sibling `../tosijs-ui` checkout (which tracks an unreleased beta; don't assume the two agree).
-- **`tjs-lang` tracks `tosijs-ui`**: when you bump the `tosijs-ui` peer, bump the `tjs-lang` devDependency to match, or the IIFE build breaks. (1.12.7 wants `tjs-lang ^0.13.1`; 1.6.22 wanted `^0.9.0`.)
-- **Bumping the peers is awkward in bun**: they're peer deps, so `bun install` / `bun update` will *not* pull a newer copy into `node_modules` — it just warns `incorrect peer dependency` and, worse, `bun update` rewrites your peer ranges back down to whatever is installed. Use `bun add -d tosijs@latest tosijs-ui@latest`, which installs the new versions **and** raises the peer ranges.
+- **Peer dependencies**: `tosijs` (^1.10.0) and `tosijs-ui` (^1.14.1) are required; the devDependencies (what the CDN IIFE bundles) are newer. `tosijs-ui` also supplies the doc-site build system (`tosijs-ui/site`), so it's a build dependency too — it is installed **from the registry**, not `file:`-linked to the sibling `../tosijs-ui` checkout (which tracks an unreleased beta; don't assume the two agree).
+- **`tjs-lang` tracks `tosijs-ui`**: when you bump the `tosijs-ui` peer, bump the `tjs-lang` devDependency to match, or the IIFE build breaks. (1.22.1 accepts `tjs-lang ^0.13.1 || ^0.14`; 1.12.7 wanted `^0.13.1`; 1.6.22 wanted `^0.9.0`.)
+- **Bumping the peers is awkward in bun**: they're peer deps, so `bun install` / `bun update` will *not* pull a newer copy into `node_modules` — it just warns `incorrect peer dependency` and, worse, `bun update` rewrites your peer ranges back down to whatever is installed. Use `bun add -d tosijs@<range> tosijs-ui@<range>`: it installs the new versions and writes the devDependency ranges, and leaves the peer ranges as written (checked 2026-12-31), so raising a peer floor stays a deliberate, breaking choice. Then reinstall from scratch with `--frozen-lockfile` and check the build for duplicate-package warnings.
 - **`chokidar` is a devDependency, not optional in practice.** It's an optional peer of `tosijs-ui`, but the dev server's watcher imports it and refuses to start without it. `@resvg/resvg-js` is the other optional peer; it's only for the ePub build, which we don't use.
 - **Don't run `bun run build` while the dev server is up.** Since `tosijs-ui@1.12.5` a build lock refuses the second builder by name and pid rather than letting the two `rm -rf docs/` on each other. The lock is keyed by checkout path, so a build in a scratch copy or worktree is unaffected.
 - **Stop the dev server with `bun run stop`, never `pkill -f "bun bin/site.ts"`.** Every project on this pipeline runs that identical command line, so `pkill` kills every checkout's server on the machine (it did, repeatedly). `stop` (bin/stop.ts) reads this checkout's lock and signals that pid only after confirming it is still a bun/node process working in this directory: locks outlive crashed servers and pids get reused, and a stale lock must not aim a SIGTERM at a stranger. It refuses a lock held by a build rather than a server, and prints what it signalled to stderr.
@@ -193,6 +193,13 @@ Color values blend through `color-mix(in srgb, ...)`. Numeric strings interpolat
   commit at which the site content last actually changed, not the parent of the newest one. A stamp
   older than `HEAD` is therefore correct, not lag — don't "fix" it. Verified at 0.8.0: rebuilding
   at `a01f34e` left `docs/` byte-identical with the stamp still on `122374c`.
+- **A pre-commit hook runs the fast gates** (`.githooks/pre-commit`: `bun test`, `bun run typecheck`,
+  `bun run format:check`; installed by `prepare`, so `bun install` sets `core.hooksPath`). A red
+  gate refuses the commit. `--no-verify` is never the fix: fix what fails.
+- **Hand features and fixes to the owner as a test checklist**, not a summary in chat:
+  `bunx tosijs-checklist post <file.json>` shows a badge on every page of the dev site (and its
+  tunnel URL), `bunx tosijs-checklist wait` blocks until it is answered, and its exit code is the
+  verdict. Releases go out on an all-👍 list. Items a phone must check (iOS Safari) say so.
 - **Changelog**: user-visible changes go in `CHANGELOG.md` under `## [Unreleased]` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)), per the shared coding practices.
 - **Tasks live on the virta board** (onboarded 2026-10-01):
   https://virta.tosijs.net/host/#?virta.scope=tosijs-product. `virta brief` runs at session start

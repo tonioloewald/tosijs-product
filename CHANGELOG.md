@@ -8,6 +8,26 @@ For releases before 0.6.1, see the git history (`git log`) and tags.
 
 ## [Unreleased]
 
+### ⚠️ Breaking
+
+- **For CDN pages that use the bundled `tosijs` global: tosijs 1.11.1 corrects two results
+  toward what its docs promise.** `a.missing.deeper` is now a box, which is truthy, rather than
+  `undefined` (test `a.missing.deeper.value`; `??` on the box no longer falls back), and a
+  contract `type: 'number'` now refuses `NaN` and `Infinity`. See tosijs's
+  [migration guide](https://tosijs.net/Migration/#upgrading-to-1111). ESM users choose their own
+  tosijs; the peer range is unchanged.
+
+### Changed
+
+- **The CDN IIFE bundles tosijs-ui 1.22.1 and tosijs 1.11.1** (was 1.16.32 and 1.10.15).
+  `<tosi-css-value>`, `<tosi-otp>` and `<tosi-splitter>` are new on `<script src>` pages.
+  tosijs-ui moved the theme editor out of its main entry; this bundle merges it back, so
+  `<tosi-theme-editor>` and `tosijsUi.tosiThemeEditor` are still there. The bundle grows from
+  566,818 to 674,724 bytes raw, 172.8 kB → 208.1 kB gzip (+20%). The ESM build and the peer
+  ranges are unchanged.
+- **Doc site: the Pure HTML sample's workaround is gone.** tosijs-ui 1.17.6 fixed the bug
+  (`demo/prism-token-guard.ts` is deleted), and the sample still renders as one block.
+
 ## [0.9.0] — 2026-12-31
 
 A minor because three things that worked one way in 0.8.0 now work another. On 0.x a caret

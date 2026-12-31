@@ -13,3 +13,7 @@ demo/docs.json
 
 # The publish workflow checks tosijs-coding-practices out here.
 /.practices/
+
+# The build moves the old site aside here while it rebuilds; it is deleted on success,
+# so one only lingers after an interrupted build.
+docs.last-good/

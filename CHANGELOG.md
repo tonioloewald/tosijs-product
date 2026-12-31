@@ -8,7 +8,7 @@ For releases before 0.6.1, see the git history (`git log`) and tags.
 
 ## [Unreleased]
 
-## [0.9.0] — 2026-12-29
+## [0.9.0] — 2026-12-31
 
 A minor because three things that worked one way in 0.8.0 now work another. On 0.x a caret
 range admits every patch, so these could not ship as 0.8.1 without reaching `^0.8.0` consumers

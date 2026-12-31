@@ -10,3 +10,6 @@ tls/
 
 # Intermediate doc-corpus the build extracts to and re-reads.
 demo/docs.json
+
+# The publish workflow checks tosijs-coding-practices out here.
+/.practices/

@@ -13,3 +13,7 @@ bun.lock
 # Written by tools (virta init, Claude Code), which would rewrite them back.
 .claude/
 .mcp.json
+
+# Copied unchanged from tosijs-coding-practices/templates/publish.yml; fixes land in the
+# template, never in this copy, so formatting it here would make it drift.
+.github/workflows/publish.yml

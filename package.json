@@ -40,6 +40,14 @@
   },
   "author": "Tonio Loewald",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tonioloewald/tosijs-product.git"
+  },
+  "homepage": "https://product.tosijs.net",
+  "bugs": {
+    "url": "https://github.com/tonioloewald/tosijs-product/issues"
+  },
   "peerDependencies": {
     "tosijs": "^1.10.0",
     "tosijs-ui": "^1.14.1"

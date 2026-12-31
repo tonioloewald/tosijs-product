@@ -99,6 +99,28 @@ if (process.argv.includes("--stop")) {
   process.exit(await stopDevServer("."));
 }
 
+/*
+The committed dist/ must be reproducible by the publish workflow, which builds with
+`.bun-version`, and Bun's bundler output differs between versions (tosijs-ui saw 1.4.0 and
+1.4.2 build different bundles from one lockfile). So a `--build` on any other Bun refuses
+here, at the desk, rather than at publish time. The dev server only warns.
+*/
+{
+  const pinned = (
+    await Bun.file(new URL("../.bun-version", import.meta.url)).text()
+  ).trim();
+  if (Bun.version !== pinned) {
+    const message = `Bun ${Bun.version} is not the pinned ${pinned} (.bun-version): the build would differ from what CI reproduces.`;
+    if (process.argv.includes("--build")) {
+      console.error(
+        `🛑 ${message} Run \`bun upgrade --version ${pinned}\`, or update .bun-version deliberately and rebuild.`,
+      );
+      process.exit(1);
+    }
+    console.warn(`⚠️  ${message}`);
+  }
+}
+
 const buildAll = async () => {
   const ok = await buildSite(siteConfig);
   if (!ok) throw new Error("site build failed");
